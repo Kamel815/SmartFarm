@@ -1,0 +1,30 @@
+# Environment
+.env
+backend/.env
+frontend/.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+*.db
+*.sqlite3
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+*.log
+
+# ESP32
+esp32/.pio/
+esp32/include/secrets.h
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

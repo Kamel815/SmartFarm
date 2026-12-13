@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #F8FAFC;
+    color: #0F172A;
+    font-family: "Inter", "Cairo", system-ui, -apple-system, sans-serif;
+  }
+
+  [dir="rtl"] body {
+    font-family: "Cairo", "Inter", system-ui, -apple-system, sans-serif;
+  }
+}
+
+.card-surface {
+  @apply bg-white rounded-xl border border-slate-200/80 shadow-sm;
+}

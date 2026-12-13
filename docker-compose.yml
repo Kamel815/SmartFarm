@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: smartfarm-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-smartfarm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-smartfarm_change_me_in_prod}
+      POSTGRES_DB: ${POSTGRES_DB:-smartfarm_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - smartfarm_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-smartfarm} -d ${POSTGRES_DB:-smartfarm_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: smartfarm-mosquitto
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    command: mosquitto -c /mosquitto-no-auth.conf
+
+  backend:
+    build:
+      context: ./backend
+    container_name: smartfarm-backend
+    env_file:
+      - ./.env.example
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-smartfarm}:${POSTGRES_PASSWORD:-smartfarm_change_me_in_prod}@postgres:5432/${POSTGRES_DB:-smartfarm_db}
+      MQTT_ENABLED: "true"
+      MQTT_BROKER_HOST: mosquitto
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: smartfarm-frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
+      VITE_WS_BASE_URL: ws://localhost:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  smartfarm_pgdata:
